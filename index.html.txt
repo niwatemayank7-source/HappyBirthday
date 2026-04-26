@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Birthday | To Someone Special</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,700&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <!-- Scripts for Icons and Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <style>
+        :root {
+            --bg-dark: #0a0a0c;
+            --bg-accent: #111116;
+            --primary: #bb86fc;
+            --secondary: #03dac6;
+            --text-main: #ffffff;
+            --text-dim: #a0a0a0;
+            --glass: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            font-family: 'Poppins', sans-serif;
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* --- Scrollbar --- */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: var(--bg-dark); }
+        ::-webkit-scrollbar-thumb { background: var(--primary); border-radius: 10px; }
+
+        /* --- Utilities --- */
+        .glass {
+            background: var(--glass);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+        }
+
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s ease-out;
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* --- Music Toggle --- */
+        .music-control {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            cursor: pointer;
+            padding: 10px;
+            border-radius: 50%;
+            transition: 0.3s;
+        }
+
+        /* --- Hero Section --- */
+        #hero {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            position: relative;
+            background: radial-gradient(circle at center, #1a1a2e 0%, #0a0a0c 100%);
+            overflow: hidden;
+        }
+
+        #hero-canvas {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 1;
+        }
+
+        .hero-content {
+            z-index: 2;
+            padding: 20px;
+        }
+
+        h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(3rem, 10vw, 6rem);
+            margin-bottom: 10px;
+            background: linear-gradient(to right, #fff, var(--primary), #fff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: gradient-shift 5s infinite linear;
+            background-size: 200% auto;
+        }
+
+        @keyframes gradient-shift {
+            to { background-position: 200% center; }
+        }
+
+        .hero-sub {
+            font-size: 1.2rem;
+            color: var(--text-dim);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 40px;
+        }
+
+        .btn-journey {
+            padding: 15px 40px;
+            border: none;
+            background: var(--primary);
+            color: var(--bg-dark);
+            font-weight: 600;
+            border-radius: 50px;
+            cursor: pointer;
+            text-decoration: none;
+            transition: 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-journey:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 30px rgba(187, 134, 252, 0.4);
+        }
+
+        /* --- Story Timeline --- */
+        #timeline {
+            padding: 100px 20px;
+            max-width: 800px;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        .section-title {
+            text-align: center;
+            font-family: 'Playfair Display', serif;
+            font-size: 2.5rem;
+            margin-bottom: 60px;
+            color: var(--primary);
+        }
+
+        .timeline-container {
+            position: relative;
+            border-left: 2px solid var(--glass-border);
+            padding-left: 40px;
+            margin-left: 20px;
+        }
+
+        .timeline-item {
+            position: relative;
+            margin-bottom: 60px;
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -51px;
+            top: 0;
+            width: 20px;
+            height: 20px;
+            background: var(--primary);
+            border-radius: 50%;
+            box-shadow: 0 0 15px var(--primary);
+        }
+
+        .timeline-content {
+            padding: 30px;
+        }
+
+        .timeline-content h3 {
+            margin-bottom: 10px;
+            color: var(--secondary);
+        }
+
+        /* --- Gallery --- */
+        #gallery {
+            padding: 100px 20px;
+            background: var(--bg-accent);
+        }
+
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .photo-card {
+            height: 350px;
+            overflow: hidden;
+            position: relative;
+            cursor: pointer;
+        }
+
+        .photo-card img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: 0.5s;
+        }
+
+        .photo-card:hover img {
+            transform: scale(1.1);
+        }
+
+        .photo-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(transparent, rgba(0,0,0,0.8));
+            display: flex;
+            align-items: flex-end;
+            padding: 20px;
+            opacity: 0;
+            transition: 0.3s;
+        }
+
+        .photo-card:hover .photo-overlay {
+            opacity: 1;
+        }
+
+        /* --- Letter Section --- */
+        #letter {
+            padding: 100px 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .letter-paper {
+            max-width: 700px;
+            width: 100%;
+            padding: 50px;
+            min-height: 400px;
+            position: relative;
+        }
+
+        #typewriter {
+            font-size: 1.1rem;
+            white-space: pre-wrap;
+            color: var(--text-main);
+        }
+
+        /* --- Surprise Section --- */
+        #surprise {
+            padding: 100px 20px;
+            text-align: center;
+        }
+
+        .gift-box {
+            font-size: 5rem;
+            cursor: pointer;
+            transition: 0.3s;
+            display: inline-block;
+            filter: drop-shadow(0 0 20px var(--primary));
+        }
+
+        .gift-box:hover {
+            transform: scale(1.2) rotate(10deg);
+        }
+
+        /* --- Final Message --- */
+        #final {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .signature {
+            margin-top: 30px;
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            font-size: 1.5rem;
+            color: var(--primary);
+        }
+
+        /* --- Mobile Responsive --- */
+        @media (max-width: 768px) {
+            .timeline-container { margin-left: 10px; }
+            .letter-paper { padding: 30px; }
+            h1 { font-size: 3.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Background Audio (Replace URL with a sweet instrumental) -->
+    <audio id="bgMusic" loop>
+        <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" type="audio/mpeg">
+    </audio>
+
+    <div class="music-control glass" onclick="toggleMusic()">
+        <i data-lucide="music" id="music-icon"></i>
+    </div>
+
+    <!-- 1. Landing Section -->
+    <section id="hero">
+        <canvas id="hero-canvas"></canvas>
+        <div class="hero-content">
+            <h1 id="user-name">Happy Birthday, Alex! ❤️</h1>
+            <p class="hero-sub">Today is all about you.</p>
+            <a href="#timeline" class="btn-journey">
+                Start the Journey <i data-lucide="chevron-down"></i>
+            </a>
+        </div>
+    </section>
+
+    <!-- 2. Story Timeline -->
+    <section id="timeline">
+        <h2 class="section-title reveal">Our Chapters</h2>
+        <div class="timeline-container">
+            <div class="timeline-item reveal">
+                <div class="timeline-content glass">
+                    <h3>The Beginning</h3>
+                    <p>I still remember the first time we met. The world felt a little brighter that day, though I didn't know yet how much you'd come to mean to me.</p>
+                </div>
+            </div>
+            <div class="timeline-item reveal">
+                <div class="timeline-content glass">
+                    <h3>Favorite Memory</h3>
+                    <p>That night under the stars when we talked for hours. Your laughter is still my favorite sound in the whole world.</p>
+                </div>
+            </div>
+            <div class="timeline-item reveal">
+                <div class="timeline-content glass">
+                    <h3>Every Little Thing</h3>
+                    <p>It's the small moments—the coffee dates, the inside jokes, and the way you look when you're genuinely happy.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3. Photo Gallery -->
+    <section id="gallery">
+        <h2 class="section-title reveal">Captured Moments</h2>
+        <div class="gallery-grid">
+            <!-- Replace 'src' with actual photo URLs -->
+            <div class="photo-card glass reveal">
+                <img src="https://images.unsplash.com/photo-1513151233558-d860c5398176?auto=format&fit=crop&q=80&w=600" alt="Memory 1">
+                <div class="photo-overlay"><p>That beautiful sunset...</p></div>
+            </div>
+            <div class="photo-card glass reveal">
+                <img src="https://images.unsplash.com/photo-1464349153735-7db50ed83c84?auto=format&fit=crop&q=80&w=600" alt="Memory 2">
+                <div class="photo-overlay"><p>Pure Joy</p></div>
+            </div>
+            <div class="photo-card glass reveal">
+                <img src="https://images.unsplash.com/photo-1530103862676-fa8c91bbe34e?auto=format&fit=crop&q=80&w=600" alt="Memory 3">
+                <div class="photo-overlay"><p>The best celebration</p></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 4. Love Letter Section -->
+    <section id="letter">
+        <div class="letter-paper glass reveal">
+            <h2 style="margin-bottom: 20px; font-family: 'Playfair Display';">My Heart to Yours</h2>
+            <div id="typewriter"></div>
+        </div>
+    </section>
+
+    <!-- 5. Surprise Section -->
+    <section id="surprise" class="reveal">
+        <h2 class="section-title">A Little Something...</h2>
+        <p style="margin-bottom: 30px; color: var(--text-dim);">Click the gift to open your surprise!</p>
+        <div class="gift-box" onclick="triggerSurprise()">🎁</div>
+    </section>
+
+    <!-- 6. Final Message -->
+    <section id="final">
+        <div class="reveal">
+            <h2 class="section-title">To Many More...</h2>
+            <p style="max-width: 600px; margin: 0 auto; color: var(--text-dim);">
+                May your year be as incredible as the impact you've had on my life. 
+                Keep shining, keep smiling, and never forget how loved you are.
+            </p>
+            <div class="signature">Forever yours, [Your Name]</div>
+        </div>
+    </section>
+
+    <script>
+        // Initialize Icons
+        lucide.createIcons();
+
+        // 1. Hero Particle Background
+        const canvas = document.getElementById('hero-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        function initCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+
+        class Particle {
+            constructor() {
+                this.reset();
+            }
+            reset() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 2;
+                this.speedX = Math.random() * 0.5 - 0.25;
+                this.speedY = Math.random() * 0.5 - 0.25;
+                this.opacity = Math.random();
+            }
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+                if (this.x < 0 || this.x > canvas.width) this.speedX *= -1;
+                if (this.y < 0 || this.y > canvas.height) this.speedY *= -1;
+            }
+            draw() {
+                ctx.fillStyle = `rgba(187, 134, 252, ${this.opacity})`;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => {
+                p.update();
+                p.draw();
+            });
+            requestAnimationFrame(animateParticles);
+        }
+
+        window.addEventListener('resize', initCanvas);
+        initCanvas();
+        for(let i=0; i<100; i++) particles.push(new Particle());
+        animateParticles();
+
+        // 2. Scroll Reveal Observer
+        const observerOptions = { threshold: 0.2 };
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                    if (entry.target.id === 'letter') startTypewriter();
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+        // 3. Typewriter Effect
+        const letterText = `Dear [Name],\n\nHappy Birthday! Writing this for you because words sometimes aren't enough to express how amazing you are.\n\nYou have this incredible way of making everything better just by being there. Thank you for the memories, the laughs, and for being the person you are.\n\nToday, I hope you feel even a fraction of the happiness you give to everyone else.\n\nWith love always...`;
+        
+        let hasTyped = false;
+        function startTypewriter() {
+            if (hasTyped) return;
+            hasTyped = true;
+            const container = document.getElementById('typewriter');
+            let i = 0;
+            function type() {
+                if (i < letterText.length) {
+                    container.innerHTML += letterText.charAt(i);
+                    i++;
+                    setTimeout(type, 30);
+                }
+            }
+            type();
+        }
+
+        // 4. Surprise (Confetti)
+        function triggerSurprise() {
+            const duration = 5 * 1000;
+            const animationEnd = Date.now() + duration;
+            const defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 0 };
+
+            function randomInRange(min, max) {
+                return Math.random() * (max - min) + min;
+            }
+
+            const interval = setInterval(function() {
+                const timeLeft = animationEnd - Date.now();
+
+                if (timeLeft <= 0) {
+                    return clearInterval(interval);
+                }
+
+                const particleCount = 50 * (timeLeft / duration);
+                confetti(Object.assign({}, defaults, { particleCount, origin: { x: randomInRange(0.1, 0.3), y: Math.random() - 0.2 } }));
+                confetti(Object.assign({}, defaults, { particleCount, origin: { x: randomInRange(0.7, 0.9), y: Math.random() - 0.2 } }));
+            }, 250);
+
+            // Change gift box to heart
+            document.querySelector('.gift-box').innerHTML = "💖";
+        }
+
+        // 5. Music Control
+        const music = document.getElementById('bgMusic');
+        let isPlaying = false;
+
+        function toggleMusic() {
+            const icon = document.getElementById('music-icon');
+            if (isPlaying) {
+                music.pause();
+                icon.setAttribute('data-lucide', 'music');
+            } else {
+                music.play().catch(e => console.log("User interaction required for audio"));
+                icon.setAttribute('data-lucide', 'pause');
+            }
+            isPlaying = !isPlaying;
+            lucide.createIcons();
+        }
+    </script>
+</body>
+</html>
